@@ -1,29 +1,24 @@
 # Project — Predictive Operations API
 
-## Goal
-Train and serve a model that supports one operational prediction, such as daily demand, equipment failure risk, or customer churn.
+## Status
+Runnable synthetic-data baseline: model training, saved artifact, FastAPI inference endpoint, and request validation tests.
 
-## Scope decisions
-Choose one target, one prediction horizon, and one user action. Avoid a generic AutoML platform.
+## Run
+```bash
+python -m venv .venv
+# activate the environment
+pip install -r requirements.txt
+python train.py
+uvicorn app:app --reload
+```
 
-## Pipeline
-Raw data → validation → feature generation → baseline → model training → evaluation → model artifact → inference API.
+Open `http://127.0.0.1:8000/docs`. Example request:
+```json
+{"load": 1.2, "temperature": 0.4, "vibration": 1.8, "latency": -0.2}
+```
 
-## Milestones
-1. Define target and inference-time features.
-2. Establish naive and interpretable baselines.
-3. Build leakage-safe validation.
-4. Train and compare one stronger model.
-5. Package preprocessing and model together.
-6. Serve predictions with FastAPI.
-7. Add tests, logging, model metadata, and Docker deployment.
+## Important
+This model uses synthetic features and labels solely to demonstrate the training/serving path. It is not a real equipment-risk model and must not be used for operational decisions.
 
-## Acceptance criteria
-- Test data is isolated from model selection.
-- Baseline and final metrics are reported.
-- API validates input and returns a version identifier.
-- Preprocessing is identical in training and inference.
-- Model limitations and intended use are documented.
-
-## Evaluation
-Choose metrics based on the decision: MAE/RMSE for continuous error, precision/recall and PR-AUC for rare events, calibration for risk scores. Explain the operational cost of errors.
+## Next
+Replace synthetic data with a licensed domain dataset; define prediction-time features; use time/group-aware validation; calibrate probabilities; add model metadata, input monitoring, authentication, and tests.
