@@ -1,31 +1,42 @@
 # Project — Data Quality & Analytics Workbench
 
-## Goal
-Build a small application that profiles datasets and helps an analyst detect data-quality problems before downstream reporting or ML.
+## Status
+**Runnable MVP v0.1:** CSV profiling, JSON quality report, conservative cleaning, CLI, synthetic sample data, and unit tests.
 
-## MVP features
-- Upload CSV or load a local sample.
-- Infer schema and summarize columns.
-- Detect nulls, duplicates, invalid values, and suspicious distributions.
-- Allow explicit cleaning rules.
-- Export a cleaned file and JSON/HTML report.
+## Features
+- Inspect row/column counts and duplicate rows.
+- Per-column dtype, missing count/percentage, unique count, and duplicate-value count.
+- Numeric min/max/mean.
+- Optional string trimming and duplicate-row removal.
+- Preserve the original input; never impute missing values silently.
 
-## Suggested implementation
-Python, Pandas, Pydantic, DuckDB or SQLite, and Streamlit or a small FastAPI frontend.
+## Run locally
+From this directory:
 
-## Milestones
-1. CLI profiler for one CSV.
-2. Reusable validation rules and unit tests.
-3. HTML or JSON report.
-4. Minimal upload interface.
-5. Save a reproducible cleaning configuration.
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+dq-workbench sample_data/messy_sales.csv --report outputs/quality-report.json --cleaned outputs/cleaned.csv
+pytest
+```
 
-## Acceptance criteria
-- Raw input remains unchanged.
-- Every cleaning action is recorded.
-- Same input and configuration produce the same output.
-- Invalid files fail with useful error messages.
-- Report includes row counts before/after and per-column findings.
+Alternative:
 
-## Stretch
-Add Great Expectations or Pandera, dataset versioning, and scheduled quality checks.
+```bash
+PYTHONPATH=src python -m data_quality_workbench.cli sample_data/messy_sales.csv --report outputs/report.json
+```
+
+## Important behavior
+Cleaning is deliberately conservative. It trims string whitespace and optionally removes exact duplicate rows. It does not infer business rules, convert dates, remove outliers, or fill missing values. Those decisions need explicit domain rules and must be recorded.
+
+## Next milestones
+1. Configurable schema and range validation.
+2. Date parsing with invalid-value report.
+3. HTML report and small Streamlit UI.
+4. Pandera/Great Expectations adapter.
+5. Dataset fingerprint and reproducible cleaning configuration.
+
+## Sample data
+`sample_data/messy_sales.csv` is synthetic and contains intentional quality issues. It is not real customer data.
