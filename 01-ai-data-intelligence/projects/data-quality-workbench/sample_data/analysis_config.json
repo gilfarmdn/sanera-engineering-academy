@@ -1,0 +1,35 @@
+{
+  "outliers": {
+    "columns": {
+      "quantity": {
+        "method": "iqr",
+        "factor": 1.5,
+        "min_samples": 4
+      },
+      "unit_price": {
+        "method": "zscore",
+        "threshold": 2.5,
+        "min_samples": 4
+      }
+    }
+  },
+  "dates": {
+    "columns": {
+      "order_date": {
+        "format": "%Y-%m-%d",
+        "not_after": "today",
+        "not_before": "2020-01-01"
+      }
+    }
+  },
+  "cleaning": {
+    "trim_strings": true,
+    "drop_duplicate_rows": false,
+    "replace_values": {
+      "region": {
+        "N": "North"
+      }
+    },
+    "fill_nulls": {}
+  }
+}
