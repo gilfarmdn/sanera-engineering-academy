@@ -1,0 +1,4 @@
+record_id,site_id,observed_at,temperature_c,soil_moisture_pct
+obs-001,field-a,2026-01-01T00:00:00Z,27.1,43.2
+obs-002,field-a,2026-01-01T01:00:00Z,26.8,42.9
+obs-003,field-b,2026-01-01T00:00:00Z,28.4,38.1
