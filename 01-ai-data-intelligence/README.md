@@ -28,7 +28,7 @@ Recommended first cases:
 4. **Document intelligence** — extract, index, retrieve, and answer questions with evidence.
 5. **Model-to-production** — package a model behind an API, test it, monitor it, and document rollback.
 
-## Repository map
+## Runnable starter implementations\n\n- [Data Quality Workbench](projects/data-quality-workbench/README.md) — CSV profiler, JSON report, cleaning CLI, and tests.\n- [Predictive Operations API](projects/predictive-operations-api/README.md) — synthetic model training and FastAPI inference.\n- [Time-Series Intelligence](projects/time-series-intelligence/README.md) — seasonal-naive and anomaly starter.\n- [AI Data Platform](projects/ai-data-platform/README.md) — idempotent local CSV-to-SQLite pipeline.\n\nThese are learning implementations, not production-ready services. Run the documented tests and adapt them to validated datasets before operational use.\n\n## Repository map
 
 - [references/](references/README.md) — curated official documentation, books, courses, and standards.
 - [practice/](practice/README.md) — datasets, challenge platforms, experiment briefs, and lab exercises.
