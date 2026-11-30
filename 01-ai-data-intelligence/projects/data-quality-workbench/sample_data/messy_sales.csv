@@ -1,0 +1,9 @@
+order_id,customer,region,quantity,unit_price,order_date
+1001,"  Andi  ",East,2,15000,2026-01-02
+1002,Budi,West,1,25000,2026-01-03
+1003,Citra,East,,18000,2026-01-03
+1004,Budi,West,1,25000,2026-01-03
+1005,"Dewi ",North,-2,12000,not-a-date
+1006,Eko,South,3,,2026-01-07
+1007,,East,1,17000,2026-01-08
+1008,Farah,West,2,22000,2026-01-09
