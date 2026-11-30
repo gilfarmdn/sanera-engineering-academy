@@ -28,7 +28,16 @@ Recommended first cases:
 4. **Document intelligence** — extract, index, retrieve, and answer questions with evidence.
 5. **Model-to-production** — package a model behind an API, test it, monitor it, and document rollback.
 
-## Runnable starter implementations\n\n- [Data Quality Workbench](projects/data-quality-workbench/README.md) — CSV profiler, JSON report, cleaning CLI, and tests.\n- [Predictive Operations API](projects/predictive-operations-api/README.md) — synthetic model training and FastAPI inference.\n- [Time-Series Intelligence](projects/time-series-intelligence/README.md) — seasonal-naive and anomaly starter.\n- [AI Data Platform](projects/ai-data-platform/README.md) — idempotent local CSV-to-SQLite pipeline.\n\nThese are learning implementations, not production-ready services. Run the documented tests and adapt them to validated datasets before operational use.\n\n## Repository map
+## Runnable starter implementations
+
+- [Data Quality Workbench](projects/data-quality-workbench/README.md) — **v0.3**: CSV profiler, schema validation, IQR/Z-score outlier analysis, date anomaly detection, configurable cleaning pipeline, JSON report, HTML dashboard, and automated tests.
+- [Predictive Operations API](projects/predictive-operations-api/README.md) — synthetic model training and FastAPI inference.
+- [Time-Series Intelligence](projects/time-series-intelligence/README.md) — seasonal-naive and anomaly starter.
+- [AI Data Platform](projects/ai-data-platform/README.md) — idempotent local CSV-to-SQLite pipeline.
+
+These are learning implementations, not production-ready services. Run the documented tests and adapt them to validated datasets before operational use.
+
+## Repository map
 
 - [references/](references/README.md) — curated official documentation, books, courses, and standards.
 - [practice/](practice/README.md) — datasets, challenge platforms, experiment briefs, and lab exercises.
@@ -72,20 +81,8 @@ Do not adopt the entire stack for every project. Prefer the smallest reliable to
 ## Cross-domain connections
 
 - Smart agriculture: sensor data, irrigation demand, crop/field indicators.
-- Renewable energy: generation forecasting and anomaly detection.
-- Geospatial digital twin: spatial feature engineering and satellite-derived indicators.
-- Document workflows: OCR, extraction, retrieval, and human review.
+- Renewable energy: generation forecasts, load profiles, equipment anomalies.
+- ISP operations: network telemetry, traffic forecasting, incident classification.
+- Document intelligence: OCR, entity extraction, semantic retrieval, grounded Q&A.
 
-See [cross-domain projects](../06-cross-domain-projects/README.md).
-
-## How to use Jupyter
-
-Use notebooks for exploration, visualization, and short experiments. When an experiment becomes part of a product, move reusable logic into tested Python modules and make the pipeline executable without manual notebook steps.
-
-## Core books — consult selectively
-
-- *Designing Machine Learning Systems* — Chip Huyen.
-- *Fundamentals of Data Engineering* — Joe Reis and Matt Housley.
-- *Hands-On Machine Learning* — Aurélien Géron.
-- *An Introduction to Statistical Learning* — James, Witten, Hastie, Tibshirani, and Taylor.
-- *Build a Large Language Model (From Scratch)* — Sebastian Raschka.
+Build transferable engineering foundations first, then apply them to a domain with real data and measurable outcomes.
