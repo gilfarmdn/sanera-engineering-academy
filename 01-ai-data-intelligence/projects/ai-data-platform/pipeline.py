@@ -43,7 +43,7 @@ def run_pipeline(source: Path, database: Path, table: str = "observations") -> i
     updates = ", ".join(
         f"{quote_identifier(column)}=excluded.{quote_identifier(column)}"
         for column in columns
-        if column != "record_id"
+        if column not in {"record_id", "ingested_at_utc"}
     )
 
     with sqlite3.connect(database) as connection:
