@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# Generated experiment and application artifacts
+**/outputs/
+**/*.joblib
+**/*.sqlite
+**/*.db
+**/timeseries_results.csv
+**/anomaly_lab_results.csv
+**/results.json
+
+# Jupyter
+.ipynb_checkpoints/
