@@ -1,29 +1,26 @@
 # Project — AI Data Platform
 
-## Goal
-Create a compact, reproducible data platform that prepares trusted data for analytics and ML.
+## Status
+Runnable local pipeline: CSV schema checks, staging table, idempotent SQLite upsert by `record_id`, and row-count output.
 
-## MVP architecture
-Source files/API → raw landing zone → schema and quality validation → transformations → analytical database → documented dataset.
+## Run
+```bash
+python -m venv .venv
+# activate the environment
+pip install -r requirements.txt
+python pipeline.py sample_data/observations.csv --database outputs/warehouse.sqlite
+```
 
-## Suggested stack
-Python, PostgreSQL or DuckDB, dbt, Prefect or Airflow, object storage, Docker, and Great Expectations/Pandera. Select a small subset first.
+Run the same command twice to inspect idempotent behavior. Existing record IDs are updated rather than duplicated.
 
-## Milestones
-1. Ingest one source incrementally.
-2. Preserve raw input and source metadata.
-3. Define schemas and data contracts.
-4. Build idempotent transformations.
-5. Add quality tests and failure handling.
-6. Document lineage and backfill procedure.
-7. Publish a curated dataset for one ML or analytics case.
+## Tests
+```bash
+pip install pytest
+pytest
+```
 
-## Acceptance criteria
-- Re-running a batch does not duplicate records.
-- Failed batches are visible and recoverable.
-- Schema changes are detected.
-- Data lineage and freshness are inspectable.
-- A new developer can reproduce the pipeline locally.
+## Scope and limitations
+This is a local learning pipeline, not a production warehouse. It assumes a stable record_id and flat CSV schema. Values are stored as SQLite TEXT in this starter implementation. It does not yet implement schema evolution, concurrent writers, lineage, orchestration, or production-grade type preservation.
 
-## Stretch
-Add streaming ingestion only when latency requirements justify it; do not add Kafka by default.
+## Next
+Add explicit schema contracts, batch IDs, source checksums, structured logs, retry/backfill, type mapping, and orchestration only when required. Consider PostgreSQL/dbt/Prefect after the local workflow is reliable.
