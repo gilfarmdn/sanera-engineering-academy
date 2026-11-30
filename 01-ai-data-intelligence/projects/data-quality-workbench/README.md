@@ -1,85 +1,101 @@
 # Project — Data Quality & Analytics Workbench
 
 ## Status
-**Runnable MVP v0.2:** CSV profiling, configurable schema validation, JSON reports, conservative cleaning, CLI, synthetic data, and unit tests.
+**Runnable MVP v0.3:** CSV profiling, configurable schema validation, IQR/Z-score outlier detection, date anomaly checks, explicit cleaning pipeline, JSON report, and standalone HTML dashboard.
 
-## What this project teaches
-- Data profiling: understand shape, missingness, cardinality, duplicate rows, and numeric distributions.
-- Data contracts: define required columns and expected data rules outside application code.
-- Validation engineering: produce actionable, row-level issues rather than silently changing source data.
-- CLI design, automated testing, and reproducible data processing.
+## Learning outcomes
+- Data profiling and data contracts.
+- Statistical anomaly detection and its limitations.
+- Date parsing with explicit formats and temporal business rules.
+- Configuration-driven data transformations.
+- CLI application design, HTML report generation, and automated testing.
 
 ## Features
-- Inspect row/column counts and duplicate rows.
-- Per-column dtype, missing count/percentage, unique count, and duplicate-value count.
-- Numeric min/max/mean.
-- Validate required columns, nullability, types, unique values, allowed values, numeric ranges, and regular expressions.
-- Validate dates against an explicit Python strftime format.
-- Optional string trimming and duplicate-row removal.
-- Preserve the original input; never impute missing values.
+- Dataset and per-column profiling: missingness, cardinality, duplicates, numeric min/max/mean.
+- Schema validation: required columns, nullability, types, uniqueness, allowed values, ranges, regex, and date formats.
+- Outlier detection using IQR or Z-score per configured numeric column.
+- Date anomaly detection: invalid date strings, dates after today, and dates before a configured minimum.
+- Explicit cleaning operations: trim strings, replace configured values, fill explicitly configured nulls, and drop duplicate rows.
+- JSON report and dependency-free HTML dashboard.
+- Input DataFrame is not mutated by analysis or cleaning functions.
 
-## Run locally (Windows PowerShell)
-From this directory:
+## Run locally — Windows PowerShell
+Run these commands from this project directory:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\dq-workbench.exe sample_data\messy_sales.csv --schema sample_data\sales_schema.json --report outputs\quality-report.json --cleaned outputs\cleaned.csv
+.\.venv\Scripts\dq-workbench.exe sample_data\messy_sales.csv --schema sample_data\sales_schema.json --analysis-config sample_data\analysis_config.json --report outputs\quality-report.json --html outputs\quality-dashboard.html --cleaned outputs\cleaned.csv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-If the virtual environment already exists, do not create it again. Re-run the install command after pulling changes that modify project dependencies or metadata.
+If the virtual environment already exists, skip the venv creation command. Re-run the editable install after pulling changes to project metadata.
 
-## Schema configuration
-The schema is a JSON file. Example:
+Open `outputs\quality-dashboard.html` in a browser to inspect the report.
+
+## Configuration
+The `sample_data/analysis_config.json` file controls analysis and cleaning. Example:
 
 ```json
 {
-  "dataset": "sales",
-  "columns": {
-    "order_id": {
-      "type": "string",
-      "required": true,
-      "nullable": false,
-      "unique": true,
-      "regex": "^ORD-[0-9]{4}$"
-    },
-    "quantity": {
-      "type": "integer",
-      "nullable": false,
-      "min": 1,
-      "max": 10000
-    },
-    "order_date": {
-      "type": "date",
-      "format": "%Y-%m-%d"
+  "outliers": {
+    "columns": {
+      "quantity": {"method": "iqr", "factor": 1.5, "min_samples": 4},
+      "unit_price": {"method": "zscore", "threshold": 3.0, "min_samples": 5}
     }
+  },
+  "dates": {
+    "columns": {
+      "order_date": {
+        "format": "%Y-%m-%d",
+        "not_after": "today",
+        "not_before": "2020-01-01"
+      }
+    }
+  },
+  "cleaning": {
+    "trim_strings": true,
+    "drop_duplicate_rows": false,
+    "replace_values": {"region": {"N": "North"}},
+    "fill_nulls": {}
   }
 }
 ```
 
-Supported types: `string`, `integer`, `number`, `boolean`, and `date`.
+### Outlier rules
+- `method`: `iqr` or `zscore`.
+- `factor`: IQR multiplier; defaults to 1.5.
+- `threshold`: absolute Z-score threshold; defaults to 3.0.
+- `min_samples`: minimum numeric observations; defaults to 4.
 
-Rules:
-- `required`: the column must exist (defaults to true).
-- `nullable`: empty cells are allowed (defaults to true).
-- `unique`: non-empty values must be unique.
-- `allowed`: restrict values to a JSON array.
-- `min` / `max`: numeric inclusive bounds.
-- `regex`: full-string regular-expression match.
-- `format`: required for date columns and uses Python `datetime.strptime` format tokens.
+Outlier thresholds are statistical signals, not proof of bad data. A legitimate high-value transaction can be an outlier. Review domain context before removal.
 
-The report uses CSV line numbers: line 1 is the header and the first data record is line 2. Validation reports problems; it does not repair them automatically. Review domain rules before cleaning production data.
+### Date rules
+- `format`: explicit Python datetime format, recommended to avoid ambiguous parsing.
+- `not_after: "today"`: flag future dates relative to the machine's local date.
+- `not_before`: flag dates earlier than a configured ISO date.
 
-## Output
-The JSON report contains:
-- `profile`: dataset and column statistics.
-- `validation`: validity flag, issue count, counts by issue code, and row-level issue details (when `--schema` is supplied).
+Date parsing uses pandas `to_datetime` with `errors="coerce"`, so invalid values become detectable `NaT` results rather than stopping the entire analysis. See the [pandas datetime documentation](https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html).
 
-Use `--fail-on-validation-errors` in CI or scripts to return exit code 1 when the dataset violates its schema. Without this flag, the report is still generated and the command exits normally.
+### Cleaning operations
+- `trim_strings`: trim surrounding whitespace.
+- `replace_values`: exact per-column replacements.
+- `fill_nulls`: explicit per-column null replacements. No imputation is inferred.
+- `drop_duplicate_rows`: remove exact duplicate rows.
 
-## Important behavior and limitations
-Cleaning is deliberately conservative. It trims string whitespace and optionally removes exact duplicate rows. It does not infer business rules, convert dates, remove outliers, or fill missing values. Date validation checks the configured format and calendar validity. CSV values are parsed by pandas before validation, so type checks operate on parsed values.
+Only configured operations are applied. The original input file is never overwritten; specify a separate `--cleaned` output path.
 
-## Sample data
-`sample_data/messy_sales.csv` is synthetic and contains intentional quality issues. It is not real customer data.
+## Outputs
+- `quality-report.json`: profile, schema validation, analysis findings, and cleaning action counts.
+- `quality-dashboard.html`: standalone browser report.
+- `cleaned.csv`: optional cleaned copy.
+
+## Exit behavior
+Use `--fail-on-validation-errors` to return exit code 1 when schema validation finds violations. Statistical analysis findings are reported separately and do not automatically fail the process.
+
+## Limitations and next engineering tasks
+- IQR and Z-score are univariate methods; they do not detect multivariate anomalies.
+- The HTML dashboard is a static report, not a hosted web application.
+- Date rules are simple column-level checks; they do not yet model business calendars or time zones.
+- Large-file streaming and chunked processing are not implemented.
+- Review all proposed cleaning actions before using the output in production.
