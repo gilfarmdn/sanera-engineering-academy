@@ -1,35 +1,91 @@
 # 01 — AI & Data Intelligence
 
-## Scope
-Data ingestion and quality, analytics, machine learning, deep learning, LLM applications, computer vision, model serving, and MLOps.
+A practical engineering track for turning raw data into reliable analytics, predictive systems, AI-assisted workflows, and production services.
 
-## Reference resources
-- [Pandas getting started](https://pandas.pydata.org/docs/getting_started/)
-- [Google Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course)
-- [PyTorch tutorials](https://pytorch.org/tutorials/)
-- [Hugging Face Learn](https://huggingface.co/learn)
-- [DeepLearning.AI short courses](https://www.deeplearning.ai/short-courses/)
-- [MLflow documentation](https://mlflow.org/docs/latest/)
-- [Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp)
+> Learn each technique by solving a measurable problem. A notebook is an experiment; a project is a reproducible system.
 
-## Practice resources
-- [Kaggle Learn](https://www.kaggle.com/learn)
-- [UCI Machine Learning Repository](https://archive.ics.uci.edu/)
-- [Hugging Face Datasets](https://huggingface.co/datasets)
-- [Google Colab](https://colab.research.google.com/) or local Jupyter for focused experiments
+## What this pillar covers
 
-## Case exercises
-1. Clean and profile a messy operational dataset; publish a data-quality report.
-2. Build a baseline demand or yield prediction model and compare it with a naive baseline.
-3. Detect anomalies in time-series sensor readings.
-4. Build semantic search over a small document collection and evaluate retrieval quality.
-5. Create a reproducible training-to-serving pipeline with model/version tracking.
+| Domain | Engineering capability | Typical output |
+|---|---|---|
+| Data foundations | Data ingestion, validation, cleaning, SQL, exploratory analysis | Trusted dataset and data-quality report |
+| Analytics & statistics | Descriptive/inferential statistics, experimentation, visualization | Decision-ready analysis |
+| Data engineering | Batch/stream pipelines, orchestration, warehouses, data contracts | Reproducible data pipeline |
+| Classical ML | Regression, classification, clustering, ranking, anomaly detection | Evaluated baseline model |
+| Deep learning | Neural networks, optimization, transfer learning | Task-specific model |
+| NLP & LLM systems | Embeddings, retrieval, RAG, evaluation, tool use | Grounded language application |
+| Computer vision | Image classification, detection, segmentation, OCR | Vision inference service |
+| Time series | Forecasting, decomposition, anomaly detection | Forecast and alert workflow |
+| MLOps & AI engineering | Experiment tracking, serving, monitoring, versioning | Operable model/API |
 
-## Project direction
-See [AI Document Intelligence](../06-cross-domain-projects/ai-document-intelligence/README.md) and [Renewable Energy Intelligence](../06-cross-domain-projects/renewable-energy-intelligence/README.md).
+## Start with a problem, not a model
 
-## Books when needed
+Recommended first cases:
+
+1. **Data quality investigation** — find missing, duplicated, invalid, and inconsistent records.
+2. **Operational forecasting** — predict demand, energy generation, or water usage and beat a naive baseline.
+3. **Sensor anomaly detection** — detect faulty readings and unusual behavior.
+4. **Document intelligence** — extract, index, retrieve, and answer questions with evidence.
+5. **Model-to-production** — package a model behind an API, test it, monitor it, and document rollback.
+
+## Repository map
+
+- [references/](references/README.md) — curated official documentation, books, courses, and standards.
+- [practice/](practice/README.md) — datasets, challenge platforms, experiment briefs, and lab exercises.
+- [projects/](projects/README.md) — buildable engineering projects with explicit scope and acceptance criteria.
+- [case-studies/](case-studies/README.md) — real-world problem patterns, design trade-offs, and evaluation questions.
+- [experiments/](experiments/README.md) — small, focused experiments; use Jupyter only where it helps exploration.
+- [templates/](templates/README.md) — reusable experiment, dataset, model card, and evaluation templates.
+
+## Recommended technical workflow
+
+1. Define the user decision or workflow to improve.
+2. Identify the target variable, data source, and data permissions.
+3. Establish a simple rule-based or statistical baseline.
+4. Split data according to the real deployment setting; prevent leakage.
+5. Train only models justified by the baseline and available data.
+6. Evaluate on held-out data and inspect failure slices.
+7. Package the result behind a reproducible interface.
+8. Monitor data quality, model behavior, latency, and cost.
+
+## Quality gates
+
+- [ ] Problem statement and measurable success criteria exist.
+- [ ] Dataset provenance, license, schema, and limitations are documented.
+- [ ] Baseline is measured before model complexity is added.
+- [ ] Train/validation/test split matches the intended use.
+- [ ] Metrics are appropriate to the task and class balance.
+- [ ] Error analysis includes meaningful slices and edge cases.
+- [ ] Inference can be reproduced from documented steps.
+- [ ] Privacy, security, model limitations, and operational risks are stated.
+
+## Suggested stack (choose only what the case needs)
+
+- **Analysis:** Python, Jupyter, Pandas, NumPy, Matplotlib, SQL.
+- **ML:** scikit-learn, XGBoost/LightGBM, PyTorch.
+- **LLM/NLP:** Hugging Face, sentence-transformers, provider/local model APIs, retrieval libraries.
+- **Data systems:** PostgreSQL, object storage, dbt, Airflow/Prefect, Kafka when streaming is justified.
+- **Serving & operations:** FastAPI, Docker, MLflow, Prometheus/Grafana.
+
+Do not adopt the entire stack for every project. Prefer the smallest reliable toolchain.
+
+## Cross-domain connections
+
+- Smart agriculture: sensor data, irrigation demand, crop/field indicators.
+- Renewable energy: generation forecasting and anomaly detection.
+- Geospatial digital twin: spatial feature engineering and satellite-derived indicators.
+- Document workflows: OCR, extraction, retrieval, and human review.
+
+See [cross-domain projects](../06-cross-domain-projects/README.md).
+
+## How to use Jupyter
+
+Use notebooks for exploration, visualization, and short experiments. When an experiment becomes part of a product, move reusable logic into tested Python modules and make the pipeline executable without manual notebook steps.
+
+## Core books — consult selectively
+
 - *Designing Machine Learning Systems* — Chip Huyen.
 - *Fundamentals of Data Engineering* — Joe Reis and Matt Housley.
 - *Hands-On Machine Learning* — Aurélien Géron.
 - *An Introduction to Statistical Learning* — James, Witten, Hastie, Tibshirani, and Taylor.
+- *Build a Large Language Model (From Scratch)* — Sebastian Raschka.
