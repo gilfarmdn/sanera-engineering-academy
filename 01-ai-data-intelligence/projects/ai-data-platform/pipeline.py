@@ -1,15 +1,26 @@
-"""Minimal, idempotent CSV-to-SQLite data pipeline (stdlib + pandas)."""
+"""Minimal, idempotent CSV-to-SQLite data pipeline."""
 from __future__ import annotations
+
 import argparse
+import re
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-import sqlite3
+
 import pandas as pd
 
 
+def quote_identifier(value: str) -> str:
+    """Safely quote a SQLite identifier."""
+    return '"' + value.replace('"', '""') + '"'
+
+
 def run_pipeline(source: Path, database: Path, table: str = "observations") -> int:
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table):
+        raise ValueError("table must be a simple SQL identifier")
     if not source.is_file():
         raise FileNotFoundError(source)
+
     frame = pd.read_csv(source)
     if "record_id" not in frame.columns:
         raise ValueError("Input must contain a unique record_id column")
@@ -20,24 +31,34 @@ def run_pipeline(source: Path, database: Path, table: str = "observations") -> i
 
     frame["ingested_at_utc"] = datetime.now(timezone.utc).isoformat()
     database.parent.mkdir(parents=True, exist_ok=True)
+    target = quote_identifier(table)
+    stage_name = quote_identifier(f"_{table}_stage")
+    columns = list(frame.columns)
+    quoted_columns = ", ".join(quote_identifier(column) for column in columns)
+    definitions = ", ".join(
+        f"{quote_identifier(column)} TEXT"
+        for column in columns
+        if column != "record_id"
+    )
+    updates = ", ".join(
+        f"{quote_identifier(column)}=excluded.{quote_identifier(column)}"
+        for column in columns
+        if column != "record_id"
+    )
+
     with sqlite3.connect(database) as connection:
         frame.to_sql(f"_{table}_stage", connection, if_exists="replace", index=False)
-        columns = list(frame.columns)
-        quoted = ", ".join('"' + c.replace('"', '""') + '"' for c in columns)
-        updates = ", ".join(
-            f'"{c.replace(chr(34), chr(34)*2)}"=excluded."{c.replace(chr(34), chr(34)*2)}"'
-            for c in columns if c != "record_id"
+        connection.execute(
+            f"CREATE TABLE IF NOT EXISTS {target} "
+            f"(record_id TEXT PRIMARY KEY, {definitions})"
         )
         connection.execute(
-            f'CREATE TABLE IF NOT EXISTS "{table}" '
-            f'(record_id TEXT PRIMARY KEY, {", ".join("\"" + c.replace(chr(34), chr(34)*2) + "\"" + " TEXT" for c in columns if c != "record_id")})'
+            f"INSERT INTO {target} ({quoted_columns}) "
+            f"SELECT {quoted_columns} FROM {stage_name} "
+            f"WHERE 1 ON CONFLICT(record_id) DO UPDATE SET {updates}"
         )
-        connection.execute(
-            f'INSERT INTO "{table}" ({quoted}) SELECT {quoted} FROM "_{table}_stage" '
-            f'WHERE 1 ON CONFLICT(record_id) DO UPDATE SET {updates}'
-        )
-        connection.execute(f'DROP TABLE "_{table}_stage"')
-        count = connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+        connection.execute(f"DROP TABLE {stage_name}")
+        count = connection.execute(f"SELECT COUNT(*) FROM {target}").fetchone()[0]
     return int(count)
 
 
@@ -49,6 +70,7 @@ def main() -> None:
     args = parser.parse_args()
     total = run_pipeline(args.source, args.database, args.table)
     print(f"Pipeline complete. Rows in target table: {total}")
+
 
 if __name__ == "__main__":
     main()
