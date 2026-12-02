@@ -12,6 +12,7 @@ from .analysis import run_analysis
 from .cleaning import apply_cleaning_pipeline
 from .core import clean_dataframe, profile_dataframe
 from .dashboard import render_html_report
+from .profiling import profile_dataset
 from .schema import load_schema, validate_dataframe
 
 
@@ -58,7 +59,10 @@ def main() -> None:
     except (OSError, UnicodeError, pd.errors.ParserError) as exc:
         raise SystemExit(f"Could not read input CSV: {exc}") from exc
 
-    report: dict[str, Any] = {"profile": profile_dataframe(frame)}
+    report: dict[str, Any] = {
+        "profile": profile_dataframe(frame),
+        "deep_profile": profile_dataset(frame),
+    }
     validation = None
     if args.schema:
         if not args.schema.is_file():
@@ -114,6 +118,8 @@ def main() -> None:
         "rows": report["profile"]["row_count"],
         "columns": report["profile"]["column_count"],
         "duplicate_rows": report["profile"]["duplicate_row_count"],
+        "profile_alerts": report["deep_profile"]["alert_count"],
+        "strong_correlations": len(report["deep_profile"]["strong_correlations"]),
         "report": str(args.report),
         "html_dashboard": str(args.html) if args.html else None,
         "cleaned_output": str(args.cleaned) if args.cleaned else None,
