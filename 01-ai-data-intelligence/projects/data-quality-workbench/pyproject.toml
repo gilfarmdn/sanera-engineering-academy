@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sanera-data-quality-workbench"
-version = "0.3.0"
-description = "A reproducible CSV profiling, validation, anomaly analysis, and reporting CLI"
+version = "0.4.0"
+description = "A reproducible CSV profiling, validation, statistical analysis, and reporting CLI"
 requires-python = ">=3.10"
 dependencies = ["pandas>=2.1,<4"]
 
