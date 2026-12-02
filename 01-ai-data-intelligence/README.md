@@ -30,7 +30,7 @@ Recommended first cases:
 
 ## Runnable starter implementations
 
-- [Data Quality Workbench](projects/data-quality-workbench/README.md) — **v0.3**: CSV profiler, schema validation, IQR/Z-score outlier analysis, date anomaly detection, configurable cleaning pipeline, JSON report, HTML dashboard, and automated tests.
+- [Data Quality Workbench](projects/data-quality-workbench/README.md) — **v0.4**: deep numeric/categorical profiling, cardinality diagnostics, correlation screening, schema validation, anomaly analysis, configurable cleaning, JSON/HTML reports, and automated tests.
 - [Predictive Operations API](projects/predictive-operations-api/README.md) — synthetic model training and FastAPI inference.
 - [Time-Series Intelligence](projects/time-series-intelligence/README.md) — seasonal-naive and anomaly starter.
 - [AI Data Platform](projects/ai-data-platform/README.md) — idempotent local CSV-to-SQLite pipeline.
@@ -68,7 +68,7 @@ These are learning implementations, not production-ready services. Run the docum
 - [ ] Inference can be reproduced from documented steps.
 - [ ] Privacy, security, model limitations, and operational risks are stated.
 
-## Suggested stack (choose only what the case needs)
+## Suggested technical stack (choose only what the case needs)
 
 - **Analysis:** Python, Jupyter, Pandas, NumPy, Matplotlib, SQL.
 - **ML:** scikit-learn, XGBoost/LightGBM, PyTorch.
