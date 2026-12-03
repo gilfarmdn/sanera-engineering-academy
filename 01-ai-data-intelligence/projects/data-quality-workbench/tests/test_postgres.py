@@ -1,4 +1,3 @@
-import os
 import sys
 import types
 
@@ -99,6 +98,6 @@ def test_load_postgresql_table_uses_read_only_and_safe_identifiers(monkeypatch):
     ]
     assert metadata["read_only_transaction"] is True
     assert metadata["rows_loaded"] == 2
-    assert calls[0][0] == "SET TRANSACTION READ ONLY"
-    assert calls[1][1] == (25,)
+    assert calls[1] == ("SET TRANSACTION READ ONLY", None)
+    assert calls[2][1] == (25,)
     assert [part.value for part in calls[0][1]] == ["public", "sales"]
