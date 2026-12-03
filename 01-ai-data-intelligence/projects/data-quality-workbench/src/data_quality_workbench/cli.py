@@ -31,9 +31,22 @@ def _load_analysis_config(path: Path) -> dict[str, Any]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Profile, validate, analyze, and conservatively clean a CSV file."
+        description="Profile, validate, analyze, and conservatively clean CSV or PostgreSQL data."
     )
-    parser.add_argument("input", type=Path, help="Path to input CSV")
+    parser.add_argument("input", nargs="?", type=Path, help="Path to input CSV")
+    parser.add_argument("--postgresql-table", help="Read a PostgreSQL table as schema.table")
+    parser.add_argument(
+        "--postgresql-env",
+        default="DQW_POSTGRESQL_URL",
+        help="Environment variable containing the PostgreSQL connection URL "
+        "(default: DQW_POSTGRESQL_URL).",
+    )
+    parser.add_argument(
+        "--postgresql-sample-rows",
+        type=int,
+        default=10_000,
+        help="Maximum number of PostgreSQL rows to read (default: 10000).",
+    )
     parser.add_argument("--schema", type=Path, help="Optional JSON schema configuration")
     parser.add_argument("--analysis-config", type=Path, help="Outlier, date, and cleaning rules")
     parser.add_argument("--report", type=Path, default=Path("quality-report.json"))
@@ -51,15 +64,31 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    if not args.input.is_file():
-        raise SystemExit(f"Input file not found: {args.input}")
+    if bool(args.input) == bool(args.postgresql_table):
+        raise SystemExit("Provide exactly one source: a CSV input path or --postgresql-table.")
 
-    try:
-        frame = pd.read_csv(args.input)
-    except (OSError, UnicodeError, pd.errors.ParserError) as exc:
-        raise SystemExit(f"Could not read input CSV: {exc}") from exc
+    if args.postgresql_table:
+        from .postgres import load_postgresql_table
+
+        try:
+            frame, source = load_postgresql_table(
+                table=args.postgresql_table,
+                connection_env=args.postgresql_env,
+                sample_rows=args.postgresql_sample_rows,
+            )
+        except (RuntimeError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
+    else:
+        if not args.input.is_file():
+            raise SystemExit(f"Input file not found: {args.input}")
+        try:
+            frame = pd.read_csv(args.input)
+        except (OSError, UnicodeError, pd.errors.ParserError) as exc:
+            raise SystemExit(f"Could not read input CSV: {exc}") from exc
+        source = {"type": "csv", "path": str(args.input)}
 
     report: dict[str, Any] = {
+        "source": source,
         "profile": profile_dataframe(frame),
         "deep_profile": profile_dataset(frame),
     }
@@ -114,7 +143,7 @@ def main() -> None:
         render_html_report(report, args.html)
 
     summary = {
-        "input": str(args.input),
+        "source": source,
         "rows": report["profile"]["row_count"],
         "columns": report["profile"]["column_count"],
         "duplicate_rows": report["profile"]["duplicate_row_count"],
