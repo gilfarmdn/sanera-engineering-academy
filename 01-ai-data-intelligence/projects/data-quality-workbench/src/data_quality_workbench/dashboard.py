@@ -15,6 +15,11 @@ def render_html_report(report: dict[str, Any], output_path: str | Path) -> Path:
     profile = report.get("profile", {})
     validation = report.get("validation", {})
     analysis = report.get("analysis", {})
+    source = report.get("source", {"type": "unknown"})
+    source_label = html.escape(str(source.get("type", "unknown")))
+    source_detail = html.escape(
+        str(source.get("table") or source.get("path") or "source not specified")
+    )
     profile_rows = []
     for name, details in profile.get("columns", {}).items():
         profile_rows.append(
@@ -66,6 +71,7 @@ th {{ background: #f8fafc; }} pre {{ overflow: auto; white-space: pre-wrap; }}
 </head>
 <body><main>
 <h1>Sanera Data Quality Workbench</h1>
+<p class="muted">Source: {source_label} · {source_detail}</p>
 <p class="muted">Generated quality report — review findings before applying data changes.</p>
 <div class="cards">
 <div class="card">Rows<div class="metric">{profile.get('row_count', 0)}</div></div>
