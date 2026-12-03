@@ -1,4 +1,5 @@
 import sys
+from decimal import Decimal
 import types
 
 import pandas as pd
@@ -66,7 +67,7 @@ def test_load_postgresql_table_uses_read_only_and_safe_identifiers(monkeypatch):
             calls.append((str(statement), params))
 
         def fetchall(self):
-            return [(1, 12.5), (2, 18.0)]
+            return [(1, Decimal('12.50')), (2, Decimal('18.00'))]
 
     class FakeConnection:
         def __enter__(self):
