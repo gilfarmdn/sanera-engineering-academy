@@ -38,7 +38,7 @@ def load_postgresql_table(
 
     conninfo = os.environ.get(connection_env)
     if not conninfo:
-        raise ValueError(
+        raise RuntimeError(
             f"Environment variable {connection_env} is not set. "
             "Set it to a PostgreSQL connection URL before running the command."
         )
