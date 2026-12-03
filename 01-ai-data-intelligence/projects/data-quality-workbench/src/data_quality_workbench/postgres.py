@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from decimal import Decimal
 from typing import Any
 
 import pandas as pd
@@ -66,7 +67,14 @@ def load_postgresql_table(
     except psycopg.Error as exc:
         raise RuntimeError(f"PostgreSQL read failed: {exc}") from exc
 
-    frame = pd.DataFrame.from_records(records, columns=columns)
+    # psycopg returns PostgreSQL NUMERIC values as Decimal objects. Convert
+    # those values to floats so Pandas recognizes the columns as numeric for
+    # statistical profiling; source rows in PostgreSQL remain untouched.
+    normalized_records = [
+        tuple(float(value) if isinstance(value, Decimal) else value for value in row)
+        for row in records
+    ]
+    frame = pd.DataFrame.from_records(normalized_records, columns=columns)
     metadata = {
         "type": "postgresql",
         "table": f"{schema}.{table_name}",
