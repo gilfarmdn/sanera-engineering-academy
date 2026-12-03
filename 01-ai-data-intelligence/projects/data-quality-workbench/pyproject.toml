@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sanera-data-quality-workbench"
-version = "0.4.0"
-description = "A reproducible CSV profiling, validation, statistical analysis, and reporting CLI"
+version = "0.5.0"
+description = "A reproducible CSV and PostgreSQL data profiling, validation, analysis, and reporting CLI"
 requires-python = ">=3.10"
 dependencies = ["pandas>=2.1,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+postgres = ["psycopg[binary]>=3.2,<4"]
 
 [project.scripts]
 dq-workbench = "data_quality_workbench.cli:main"
