@@ -14,6 +14,22 @@ on:
 jobs:
   data-quality-workbench:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dqw_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dqw_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DQW_POSTGRESQL_URL: postgresql://postgres:postgres@localhost:5432/dqw_test
     defaults:
       run:
         working-directory: 01-ai-data-intelligence/projects/data-quality-workbench
