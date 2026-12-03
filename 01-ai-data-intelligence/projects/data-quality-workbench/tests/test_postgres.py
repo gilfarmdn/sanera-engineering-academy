@@ -1,3 +1,4 @@
+import os
 import sys
 from decimal import Decimal
 import types
@@ -102,3 +103,38 @@ def test_load_postgresql_table_uses_read_only_and_safe_identifiers(monkeypatch):
     assert calls[1] == ("SET TRANSACTION READ ONLY", None)
     assert calls[2][1] == (25,)
     assert [part.value for part in calls[0][1]] == ["public", "sales"]
+
+
+
+def test_live_postgresql_table_read_when_configured():
+    conninfo = os.environ.get("DQW_POSTGRESQL_URL")
+    if not conninfo:
+        pytest.skip("Live PostgreSQL integration is not configured.")
+
+    import psycopg
+
+    table_name = "dqw_v05_integration_sales"
+    try:
+        with psycopg.connect(conninfo) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f"DROP TABLE IF EXISTS public.{table_name}")
+                cursor.execute(
+                    f"CREATE TABLE public.{table_name} "
+                    "(sale_id INTEGER PRIMARY KEY, amount NUMERIC(10, 2))"
+                )
+                cursor.execute(
+                    f"INSERT INTO public.{table_name} (sale_id, amount) "
+                    "VALUES (%s, %s), (%s, %s)",
+                    (1, Decimal("12.50"), 2, Decimal("18.00")),
+                )
+
+        frame, metadata = load_postgresql_table(
+            table=f"public.{table_name}", sample_rows=10
+        )
+        assert frame["amount"].tolist() == [12.5, 18.0]
+        assert pd.api.types.is_numeric_dtype(frame["amount"])
+        assert metadata["read_only_transaction"] is True
+    finally:
+        with psycopg.connect(conninfo) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f"DROP TABLE IF EXISTS public.{table_name}")
