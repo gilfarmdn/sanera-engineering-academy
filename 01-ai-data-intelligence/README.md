@@ -30,7 +30,7 @@ Recommended first cases:
 
 ## Runnable starter implementations
 
-- [Data Quality Workbench](projects/data-quality-workbench/README.md) — **v0.4**: deep numeric/categorical profiling, cardinality diagnostics, correlation screening, schema validation, anomaly analysis, configurable cleaning, JSON/HTML reports, and automated tests.
+- [Data Quality Workbench](projects/data-quality-workbench/README.md) — **v0.5**: CSV/PostgreSQL ingestion, deep profiling, cardinality diagnostics, correlation screening, schema validation, anomaly analysis, configurable cleaning, and JSON/HTML reports.
 - [Predictive Operations API](projects/predictive-operations-api/README.md) — synthetic model training and FastAPI inference.
 - [Time-Series Intelligence](projects/time-series-intelligence/README.md) — seasonal-naive and anomaly starter.
 - [AI Data Platform](projects/ai-data-platform/README.md) — idempotent local CSV-to-SQLite pipeline.
